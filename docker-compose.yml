@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+  products:
+    build: ./products
+    ports:
+      - '3001:3001'
+    depends_on:
+      - mongo
+
+  orders:
+    build: ./orders
+    ports:
+      - '3002:3002'
+    depends_on:
+      - mongo
+      - products
+
+  auth:
+    build: ./auth
+    ports:
+      - '3003:3003'
+    depends_on:
+      - mongo
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - '3000:3000'
+    depends_on:
+      - products
+      - orders
+      - auth
+
+volumes:
+  mongo-data:
